@@ -3,6 +3,7 @@ import type { WeddingExperience } from '../types/wedding';
 // These demo photographs remain only so the sample renders beautifully out of
 // the box. Replace every import in this asset block when preparing a real wedding.
 import hero from '../assets/sample-wedding/m2.webp';
+import hero2 from '../assets/sample-wedding/a9.webp';
 import storyPortrait from '../assets/sample-wedding/a7.webp';
 import storyDetail from '../assets/sample-wedding/a9.webp';
 import promisePortrait from '../assets/sample-wedding/a11.webp';
@@ -24,10 +25,10 @@ import floralCardBottom from '../assets/sample-wedding/florals/s9.webp';
 import ceremonyVenue from '../assets/church-venue.webp';
 import receptionVenue from '../assets/reception-venue.webp';
 import attireBackground from '../assets/attire-bg.webp';
-import attirePalette from '../assets/r-to-g.webp';
-import leftCurtain from '../assets/leftCurtain.webp';
-import rightCurtain from '../assets/rightCurtain.webp';
-import biblePrelude from '../assets/bible.webp';
+import page1leave from '../assets/sample-wedding/leaves/leave1.png';
+import page1underline from '../assets/sample-wedding/underline/underline1.png';
+import page1and from '../assets/sample-wedding/extras/and.png';
+import heroNoBorder from '../assets/sample-wedding/bordered.png';
 
 const galleryPhoto = (id: string, src: string, caption: string, alt: string) => ({ id, src, caption, alt });
 
@@ -78,18 +79,19 @@ export const sampleWedding: WeddingExperience = {
   // curtains, and the Bible image belong to this template and may remain.
   // ============================================================
   assets: {
-    hero, // Main cover portrait.
+    hero,
+    hero2,
+    heroNoBorder, // Main cover portrait.
     storyPortrait, // Main photograph in the Our Story section.
     storyDetail, // RSVP background photograph.
     promisePortrait, // Full-width promise/chapter photograph.
     ceremonyVenue, // Ceremony location photograph.
     receptionVenue, // Reception location photograph.
     attireBackground, // Background texture/photo for attire guidance.
-    attirePalette, // Visual dress palette; text colors remain accessible below.
-    biblePrelude,
-    leftCurtain,
-    rightCurtain,
     florals: { corner: floralCorner, center: floralCenter, wedding: floralWedding, cardBottom: floralCardBottom },
+    leaves: { leaves1: page1leave },
+    underline: { underline1: page1underline },
+    page1and,
   },
 
   // ============================================================
@@ -124,7 +126,7 @@ export const sampleWedding: WeddingExperience = {
       filmLabel: 'Watch our prenup film',
       filmUrl: undefined,
     },
-    attireNote: 'Please reserve white for the bride.',
+    attireNote: 'Please avoid wearing white',
     guestGuide: {
       eyebrow: 'Guest guide',
       title: 'A few thoughtful notes',
@@ -156,9 +158,9 @@ export const sampleWedding: WeddingExperience = {
       mapUrl: 'https://www.google.com/maps/search/?api=1&query=Splendido+Taal+Country+Club',
     },
     dressCode: {
-      name: 'Garden Formal',
-      description: 'Ladies in floor-length or midi dresses; gentlemen in suits or barong. Burgundy, dusty rose, champagne, and warm neutrals are especially welcome.',
-      colors: ['#7A1735', '#9A3F59', '#B78A72', '#C5A36A'],
+      name: 'Black Tie Optional',
+      description: 'We invite you to dress in timeless evening elegance.',
+      colors: ['#A8AD99', '#B5A58E', '#C6B48D', '#4B463D'],
     },
   },
 
@@ -197,8 +199,48 @@ export const sampleWedding: WeddingExperience = {
   // Optional wedding-party data. Remove the array or leave it empty when unused.
   // ============================================================
   entourage: [
+    { id: 'bride-father', name: 'Eduardo M. Santos', role: 'Parents of the Bride' },
+    { id: 'bride-mother', name: 'Lorna P. Santos', role: 'Parents of the Bride' },
+    { id: 'groom-father', name: 'Ricardo D. Reyes', role: 'Parents of the Groom' },
+    { id: 'groom-mother', name: 'Marianne S. Reyes', role: 'Parents of the Groom' },
+    { id: 'principal-01a', name: 'Antonio B. Dela Cruz', role: 'Principal Sponsors' },
+    { id: 'principal-01b', name: 'Victoria B. Dela Cruz', role: 'Principal Sponsors' },
+    { id: 'principal-02a', name: 'Benjamin C. Valdez', role: 'Principal Sponsors' },
+    { id: 'principal-02b', name: 'Catherine C. Valdez', role: 'Principal Sponsors' },
+    { id: 'principal-03a', name: 'Daniel R. Mercado', role: 'Principal Sponsors' },
+    { id: 'principal-03b', name: 'Josephine R. Mercado', role: 'Principal Sponsors' },
+    { id: 'principal-04a', name: 'Francis L. Aquino', role: 'Principal Sponsors' },
+    { id: 'principal-04b', name: 'Melissa L. Aquino', role: 'Principal Sponsors' },
+    { id: 'principal-05a', name: 'Raymond P. Garcia', role: 'Principal Sponsors' },
+    { id: 'principal-05b', name: 'Andrea P. Garcia', role: 'Principal Sponsors' },
+    { id: 'principal-06a', name: 'Christopher T. Lim', role: 'Principal Sponsors' },
+    { id: 'principal-06b', name: 'Joanna T. Lim', role: 'Principal Sponsors' },
+    { id: 'secondary-01a', name: 'Paolo S. Bautista', role: 'Secondary Sponsors' },
+    { id: 'secondary-01b', name: 'Trisha S. Bautista', role: 'Secondary Sponsors' },
+    { id: 'secondary-02a', name: 'Julius M. Herrera', role: 'Secondary Sponsors' },
+    { id: 'secondary-02b', name: 'Nicole M. Herrera', role: 'Secondary Sponsors' },
+    { id: 'secondary-03a', name: 'Adrian P. Manalo', role: 'Secondary Sponsors' },
+    { id: 'secondary-03b', name: 'Bernadette P. Manalo', role: 'Secondary Sponsors' },
+    { id: 'secondary-04a', name: 'Eugene K. Tan', role: 'Secondary Sponsors' },
+    { id: 'secondary-04b', name: 'Celina K. Tan', role: 'Secondary Sponsors' },
+    { id: 'secondary-05a', name: 'Mark D. Villanueva', role: 'Secondary Sponsors' },
+    { id: 'secondary-05b', name: 'Kayla D. Villanueva', role: 'Secondary Sponsors' },
+    { id: 'secondary-06a', name: 'Carlo N. Ramos', role: 'Secondary Sponsors' },
+    { id: 'secondary-06b', name: 'Bea N. Ramos', role: 'Secondary Sponsors' },
     { id: 'maid-of-honor', name: 'Sofia Reyes', role: 'Maid of Honor' },
     { id: 'best-man', name: 'Miguel Santos', role: 'Best Man' },
+    { id: 'bridesmaid-01', name: 'Sophia Anne Dela Cruz', role: 'Bridesmaids' },
+    { id: 'bridesmaid-02', name: 'Nicole Frances Valdez', role: 'Bridesmaids' },
+    { id: 'bridesmaid-03', name: 'Hannah Louise Mercado', role: 'Bridesmaids' },
+    { id: 'bridesmaid-04', name: 'Patricia Mae Aquino', role: 'Bridesmaids' },
+    { id: 'bridesmaid-05', name: 'Chloe Isabel Lim', role: 'Bridesmaids' },
+    { id: 'groomsman-01', name: 'Miguel Antonio Bautista', role: 'Groomsmen' },
+    { id: 'groomsman-02', name: 'Justin Patrick Herrera', role: 'Groomsmen' },
+    { id: 'groomsman-03', name: 'John Paul Manalo', role: 'Groomsmen' },
+    { id: 'groomsman-04', name: 'Matthew Kyle Tan', role: 'Groomsmen' },
+    { id: 'groomsman-05', name: 'Sean Nathan Ramos', role: 'Groomsmen' },
+    { id: 'flower-girl', name: 'Amelia Rose Santos', role: 'Flower Girl' },
+    { id: 'ring-bearer', name: 'Lucas Miguel Reyes', role: 'Ring Bearer' },
   ],
 
   // ============================================================
@@ -209,7 +251,7 @@ export const sampleWedding: WeddingExperience = {
     id: 'gift-note',
     title: 'With Love and Gratitude',
     description: 'Your presence and prayers are the greatest gifts we could receive.',
-    details: 'Should you wish to honor us with a gift, a contribution toward our future home would be warmly appreciated.',
+    details: 'Should you wish to honor us with a gift, your thoughtful gesture would be warmly appreciated. For those who prefer to give in another way, a monetary gift toward the life we are building together would be cherished with heartfelt gratitude.',
   }],
 
   // ============================================================
@@ -218,12 +260,12 @@ export const sampleWedding: WeddingExperience = {
   // Backend validation and seat permissions must still be enforced in Supabase.
   // ============================================================
   rsvp: {
-    deadline: '2027-11-20T23:59:59+08:00',
+    deadline: '2027-11-18T23:59:59+08:00',
     allowPlusOne: false,
     allowChildren: false,
     defaultReservedSeats: 1,
     allowGuestMessage: true,
-    intro: 'Kindly respond on or before November 20, 2027. We would be honored to celebrate with you.',
+    intro: 'Kindly respond on or before November 18, 2027. We would be honored to celebrate with you.',
     policyTitle: 'A note about your invitation',
     policyText: 'We have lovingly reserved one seat in your name. As much as we adore your little ones, our celebration will be an adults-only occasion.',
     nameLabel: 'Your full name',

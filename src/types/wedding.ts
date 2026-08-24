@@ -16,6 +16,9 @@ export interface GalleryItem {
   alt: string;
   caption?: string;
   focalPoint?: string;
+  objectPosition?: string;
+  aspectMode?: 'portrait' | 'landscape' | 'square';
+  scale?: number;
 }
 
 export interface GiftOption {
@@ -59,6 +62,8 @@ export interface WeddingExperience {
   templateId: string;
   assets: {
     hero: string;
+    hero2: string;
+    heroNoBorder: string;
     storyPortrait?: string;
     storyDetail?: string;
     promisePortrait?: string;
@@ -66,15 +71,19 @@ export interface WeddingExperience {
     receptionVenue?: string;
     attireBackground?: string;
     attirePalette?: string;
-    biblePrelude: string;
-    leftCurtain: string;
-    rightCurtain: string;
     florals: {
       corner: string;
       center: string;
       wedding: string;
       cardBottom: string;
     };
+    leaves: {
+      leaves1: string;
+    };
+    underline: {
+      underline1: string;
+    };
+    page1and: string;
   };
   copy: {
     coverKicker: string;
