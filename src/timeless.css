@@ -29,7 +29,6 @@
   font-family:'Golden Wave';
   src:url('./assets/fonts/Golden Wave DEMO.ttf') format('truetype');
   font-display:swap
-  font
 }
 
 :root {
@@ -131,10 +130,6 @@ img {
   order:10
 }
 
-.ti-notes {
-  order:10
-}
-
 .ti-footer {
   order:11
 }
@@ -203,14 +198,6 @@ img {
   content:'';
   opacity:.2;
   transform:rotate(-18deg)
-}
-
-.ti-gate-edition {
-  position:absolute;
-  top:clamp(2.4rem,7svh,5rem);
-  font-size:.46rem;
-  letter-spacing:.3em;
-  text-transform:uppercase
 }
 
 .ti-gate-center {
@@ -827,91 +814,11 @@ img {
 
 /* Events */
 .ti-details {
-  position:relative;
-  padding:8rem 1.25rem
-}
-
-.ti-details>header {
-  margin:2.5rem 0 4.5rem;
-  text-align:center
-}
-
-.ti-details>header p {
-  font-size:.48rem;
-  letter-spacing:.3em;
-  text-transform:uppercase
-}
-
-.ti-details>header h2 {
-  margin:.7rem 0;
-  font-size:clamp(3.5rem,16vw,6rem);
-  line-height:.82;
-  text-transform:uppercase
+  position:relative
 }
 
 .ti-events {
-  display:grid;
-  gap:6rem
-}
-
-.ti-event {
-  text-align:center
-}
-
-.ti-event>span,.ti-event>div>p {
-  font-size:.48rem;
-  letter-spacing:.3em;
-  text-transform:uppercase
-}
-
-.ti-event>div>p {
-  margin:1.2rem 0 .7rem
-}
-
-.ti-event h3 {
-  max-width:19rem;
-  margin:auto;
-  font-size:clamp(2.4rem,11vw,4rem);
-  font-style:italic;
-  line-height:1
-}
-
-.ti-event ul {
-  display:grid;
-  gap:.8rem;
-  margin:2rem auto;
-  padding:0;
-  list-style:none
-}
-
-.ti-event li {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:.6rem;
-  font-family:var(--serif);
-  font-size:.8rem
-}
-
-.ti-event li svg {
-  width:.8rem
-}
-
-.ti-event a {
-  display:inline-flex;
-  align-items:center;
-  gap:.5rem;
-  padding-bottom:.4rem;
-  border-bottom:1px solid var(--rule);
-  color:inherit;
-  font-size:.45rem;
-  letter-spacing:.23em;
-  text-decoration:none;
-  text-transform:uppercase
-}
-
-.ti-event a svg {
-  width:.8rem
+  display:block
 }
 
 /* Countdown */
@@ -1066,88 +973,6 @@ img {
   letter-spacing:.2em;
   line-height:1;
   text-transform:uppercase;
-}
-
-/* Story */
-.ti-story {
-  position:relative;
-  display:grid;
-  min-height:140svh;
-  align-items:center;
-  padding:9rem 1.25rem;
-  gap:2rem
-}
-
-.ti-story-copy {
-  position:relative;
-  z-index:2;
-  width:65%;
-  align-self:start
-}
-
-.ti-story-copy>p {
-  margin:4rem 0 1rem;
-  font-family:var(--serif);
-  font-size:1.7rem;
-  font-style:italic;
-  line-height:1.05
-}
-
-.ti-story-copy h2 {
-  margin:0 0 1.5rem;
-  font-size:clamp(2.2rem,11vw,4rem);
-  font-style:italic;
-  line-height:.95
-}
-
-.ti-story-copy>div {
-  max-width:15rem;
-  font-family:var(--serif);
-  font-size:.82rem;
-  line-height:1.7
-}
-
-.ti-story-image {
-  position:absolute;
-  top:18rem;
-  right:0;
-  width:63%;
-  height:68svh
-}
-
-.ti-story-image:before {
-  position:absolute;
-  z-index:1;
-  inset:0;
-  background:linear-gradient(90deg,var(--paper),transparent 23%),linear-gradient(0deg,var(--paper),transparent 19%);
-  content:''
-}
-
-.ti-story-image img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  filter:sepia(.08) saturate(.78)
-}
-
-.ti-story-quote {
-  position:relative;
-  z-index:2;
-  width:72%;
-  align-self:end;
-  margin-left:auto;
-  text-align:right
-}
-
-.ti-story-quote blockquote {
-  margin:0 0 1.5rem;
-  font-size:1.65rem;
-  font-style:italic;
-  line-height:1.25
-}
-
-.ti-story-quote .ti-mark {
-  width:3.5rem
 }
 
 /* Attire */
@@ -1531,169 +1356,6 @@ img {
 
 .ti-memory-footer button.is-active {
   font-size:.8rem
-}
-
-.ti-gallery-section>header {
-  padding:0 1.25rem 4rem
-}
-
-.ti-gallery-section>header h2 {
-  margin:2.5rem 0 1.5rem;
-  font-size:clamp(3.7rem,18vw,6.5rem);
-  font-style:italic;
-  line-height:.75
-}
-
-.ti-gallery-section>header>p {
-  max-width:19rem;
-  font-family:var(--serif);
-  font-size:.9rem;
-  line-height:1.7
-}
-
-.ti-book {
-  width:100%;
-  outline:none
-}
-
-.ti-book-scene {
-  position:relative;
-  width:100%;
-  aspect-ratio:3/4;
-  perspective:1400px;
-  touch-action:pan-y
-}
-
-.ti-book-pages {
-  position:absolute;
-  inset:0;
-  background:#e8decb;
-  box-shadow:0 14px 30px rgba(70,52,26,.1);
-  transform-style:preserve-3d
-}
-
-.ti-book-page,.ti-book-face {
-  position:absolute;
-  inset:0;
-  display:grid;
-  grid-template-rows:auto 1fr auto;
-  padding:1rem;
-  background:#ece4d5;
-  backface-visibility:hidden
-}
-
-.ti-book-page--left {
-  display:none
-}
-
-.ti-book-page>span,.ti-book-face>span {
-  font-size:.42rem;
-  letter-spacing:.18em
-}
-
-.ti-book-page img,.ti-book-face img {
-  width:100%;
-  height:100%;
-  min-height:0;
-  margin:.7rem 0;
-  object-fit:cover;
-  filter:sepia(.08) saturate(.82)
-}
-
-.ti-book-page figcaption,.ti-book-face figcaption {
-  font-family:var(--serif);
-  font-style:italic
-}
-
-.ti-book-cover {
-  position:absolute;
-  z-index:8;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:2rem;
-  border:0;
-  background:#8b7658;
-  color:#efe4cf;
-  transform-origin:left center;
-  transform-style:preserve-3d
-}
-
-.ti-book-cover .ti-mark {
-  width:5.5rem;
-  filter:brightness(2)
-}
-
-.ti-book-cover strong {
-  margin:2rem 0 .6rem;
-  font-family:var(--serif);
-  font-size:2.8rem;
-  font-weight:300;
-  font-style:italic
-}
-
-.ti-book-cover>span {
-  font-family:var(--serif);
-  font-size:.8rem
-}
-
-.ti-book-cover>i {
-  margin-top:2.5rem;
-  font-size:.42rem;
-  font-style:normal;
-  letter-spacing:.2em;
-  text-transform:uppercase
-}
-
-.ti-book-controls {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:1.4rem;
-  margin-top:1.5rem
-}
-
-.ti-book-controls button {
-  display:flex;
-  align-items:center;
-  gap:.5rem;
-  padding:.65rem;
-  border:0;
-  background:none;
-  font-size:.45rem;
-  letter-spacing:.17em;
-  text-transform:uppercase
-}
-
-.ti-book-controls button svg {
-  width:.8rem
-}
-
-.ti-book-controls button:disabled {
-  opacity:.25
-}
-
-.ti-book-controls>span {
-  font-family:var(--serif)
-}
-
-.ti-book-turning-page {
-  position:absolute;
-  z-index:7;
-  inset:0;
-  transform-origin:left center;
-  transform-style:preserve-3d;
-  pointer-events:none
-}
-
-.ti-book-face--front {
-  transform:rotateY(0)
-}
-
-.ti-book-face--back {
-  transform:rotateY(180deg)
 }
 
 /* RSVP */
@@ -2097,37 +1759,6 @@ img {
   line-height:1.6
 }
 
-/* Notes/footer */
-.ti-notes {
-  display:grid;
-  padding:5rem 1.25rem 9rem;
-  gap:7rem
-}
-
-.ti-gift {
-  text-align:center
-}
-
-.ti-gift svg {
-  width:1.2rem
-}
-
-.ti-gift p {
-  margin:1rem 0;
-  font-family:var(--serif);
-  font-size:2rem;
-  font-style:italic
-}
-
-.ti-gift span,.ti-gift small {
-  display:block;
-  max-width:22rem;
-  margin:.8rem auto;
-  font-family:var(--serif);
-  font-size:.86rem;
-  line-height:1.6
-}
-
 .ti-faqs {
   width:min(100%,34rem);
   margin:auto
@@ -2259,30 +1890,12 @@ img {
   font-size:.55rem
 }
 
-.ti-sr-only {
-  position:absolute!important;
-  width:1px!important;
-  height:1px!important;
-  margin:-1px!important;
-  padding:0!important;
-  overflow:hidden!important;
-  clip:rect(0,0,0,0)!important;
-  white-space:nowrap!important;
-  border:0!important
-}
-
 @media(max-width:360px) {
   .ti-intro-date {
     right:1rem
   }
   .ti-intro-names h1 {
     font-size:5.1rem
-  }
-  .ti-portrait-note {
-    width:82%
-  }
-  .ti-story-copy {
-    width:72%
   }
   .ti-countdown-unit strong {
     font-size:1.8rem
@@ -2330,13 +1943,6 @@ img {
     grid-template-columns:1.2fr .8fr;
     padding-inline:8vw
   }
-  .ti-portrait-image {
-    width:50%;
-  }
-  .ti-portrait-note {
-    width:100%;
-    margin:0 0 0 -4rem
-  }
   .ti-details {
     padding-inline:8vw
   }
@@ -2344,24 +1950,7 @@ img {
     grid-template-columns:1fr 1fr;
     gap:3rem
   }
-  .ti-story {
-    min-height:105svh;
-    padding-inline:8vw
-  }
-  .ti-story-copy {
-    width:42%
-  }
-  .ti-story-image {
-    top:8rem;
-    width:56%;
-    height:75svh
-  }
-  .ti-story-quote {
-    width:38%;
-    margin-left:0;
-    text-align:left
-  }
-  .ti-party,.ti-gallery-section>header,.ti-rsvp,.ti-notes {
+  .ti-party,.ti-rsvp {
     padding-inline:8vw
   }
   .ti-attire-card {
@@ -2382,10 +1971,6 @@ img {
   .ti-attire-illustration {
     right:0;
     width:30rem
-  }
-  .ti-book {
-    width:min(86%,45rem);
-    margin:auto
   }
 }
 
@@ -2427,29 +2012,11 @@ img {
     grid-template-columns:1.35fr .65fr;
     padding:9rem 12vw
   }
-  .ti-portrait-note {
-    margin-left:-7rem
-  }
   .ti-details {
     padding:12rem 10vw
   }
   .ti-countdown {
     margin-inline:-10vw
-  }
-  .ti-story {
-    min-height:110vh;
-    padding:11rem 10vw
-  }
-  .ti-story-copy {
-    width:38%
-  }
-  .ti-story-image {
-    top:7rem;
-    width:57%;
-    height:85vh
-  }
-  .ti-story-quote {
-    width:34%
   }
   .ti-party-attire {
     display:flex;
@@ -2477,46 +2044,6 @@ img {
     margin-inline:auto;
     padding:9rem 0 4rem
   }
-  .ti-gallery-section {
-    display:grid;
-    grid-template-columns:30% 70%;
-    align-items:center;
-    padding:12rem 8vw
-  }
-  .ti-gallery-section>header {
-    padding:0 4rem 0 0
-  }
-  .ti-book {
-    width:100%
-  }
-  .ti-book-scene {
-    aspect-ratio:1.45
-  }
-  .ti-book-pages {
-    inset:2% 0;
-    display:grid;
-    grid-template-columns:1fr 1fr
-  }
-  .ti-book-page {
-    inset:0 auto 0 50%;
-    width:50%
-  }
-  .ti-book-page--left {
-    display:grid;
-    right:50%;
-    left:0;
-    width:50%
-  }
-  .ti-book-cover {
-    left:50%;
-    width:50%
-  }
-  .ti-book-turning-page {
-    top:2%;
-    bottom:2%;
-    left:50%;
-    width:50%
-  }
   .ti-rsvp {
     min-height:105vh;
     grid-template-columns:.85fr 1.15fr;
@@ -2527,10 +2054,6 @@ img {
   }
   .ti-rsvp-heading .ti-label {
     justify-content:flex-start
-  }
-  .ti-notes {
-    grid-template-columns:.8fr 1.2fr;
-    padding:10rem 12vw
   }
 }
 
@@ -3252,12 +2775,6 @@ img {
   transform:rotate(20deg)
 }
 
-.ti-event--reception {
-  max-width:42rem;
-  margin:0 auto;
-  padding:9rem 1.25rem 5rem
-}
-
 .ti-reception-title h2 {
   font-size:clamp(3.35rem,17.2vw,6rem)
 }
@@ -3305,9 +2822,6 @@ img {
     bottom:-14%;
     left:-13%;
     width:46%
-  }
-  .ti-event--reception {
-    padding-top:11rem
   }
   .ti-reception-title h2 {
     font-size:clamp(6rem,11vw,9rem)

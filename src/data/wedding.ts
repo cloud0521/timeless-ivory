@@ -1,12 +1,6 @@
 import type { WeddingExperience } from '../types/wedding';
 
-// These demo photographs remain only so the sample renders beautifully out of
-// the box. Replace every import in this asset block when preparing a real wedding.
-import hero from '../assets/sample-wedding/m2.webp';
-import hero2 from '../assets/sample-wedding/a9.webp';
-import storyPortrait from '../assets/sample-wedding/a7.webp';
-import storyDetail from '../assets/sample-wedding/a9.webp';
-import promisePortrait from '../assets/sample-wedding/a11.webp';
+// Demo photographs used by the gallery.
 import photo01 from '../assets/sample-wedding/a1.webp';
 import photo02 from '../assets/sample-wedding/a2.webp';
 import photo03 from '../assets/sample-wedding/a3.webp';
@@ -18,13 +12,6 @@ import photo08 from '../assets/sample-wedding/a8.webp';
 import photo09 from '../assets/sample-wedding/a9.webp';
 import photo10 from '../assets/sample-wedding/a10.webp';
 import photo11 from '../assets/sample-wedding/a11.webp';
-import floralCorner from '../assets/sample-wedding/florals/s7.webp';
-import floralCenter from '../assets/sample-wedding/florals/s2.webp';
-import floralWedding from '../assets/sample-wedding/florals/s5.webp';
-import floralCardBottom from '../assets/sample-wedding/florals/s9.webp';
-import ceremonyVenue from '../assets/church-venue.webp';
-import receptionVenue from '../assets/reception-venue.webp';
-import attireBackground from '../assets/attire-bg.webp';
 import page1leave from '../assets/sample-wedding/leaves/leave1.png';
 import page1underline from '../assets/sample-wedding/underline/underline1.png';
 import page1and from '../assets/sample-wedding/extras/and.png';
@@ -42,7 +29,6 @@ export const sampleWedding: WeddingExperience = {
     slug: 'eve-and-ray',
     coupleNames: 'Eve & Ray',
     shortNames: 'E & R',
-    monogramAlt: 'Eve and Ray wedding monogram',
     weddingDate: '2027-12-18T15:30:00+08:00',
   },
 
@@ -51,7 +37,6 @@ export const sampleWedding: WeddingExperience = {
   // Studio credit shown at the end of the invitation.
   // ============================================================
   branding: {
-    companyName: 'DreamZ',
     signature: 'Crafted with love by DreamZ, creating timeless digital wedding experiences.',
   },
 
@@ -68,27 +53,11 @@ export const sampleWedding: WeddingExperience = {
   },
 
   // ============================================================
-  // TEMPLATE
-  // Selects the layout family. Visual styling remains in styles.css.
-  // ============================================================
-  templateId: 'elegant-floral',
-
-  // ============================================================
   // ASSETS
-  // Replace these imports above for a real wedding. Decorative florals,
-  // curtains, and the Bible image belong to this template and may remain.
+  // Assets consumed by the active invitation template.
   // ============================================================
   assets: {
-    hero,
-    hero2,
     heroNoBorder, // Main cover portrait.
-    storyPortrait, // Main photograph in the Our Story section.
-    storyDetail, // RSVP background photograph.
-    promisePortrait, // Full-width promise/chapter photograph.
-    ceremonyVenue, // Ceremony location photograph.
-    receptionVenue, // Reception location photograph.
-    attireBackground, // Background texture/photo for attire guidance.
-    florals: { corner: floralCorner, center: floralCenter, wedding: floralWedding, cardBottom: floralCardBottom },
     leaves: { leaves1: page1leave },
     underline: { underline1: page1underline },
     page1and,
@@ -101,30 +70,15 @@ export const sampleWedding: WeddingExperience = {
   // ============================================================
   copy: {
     coverKicker: 'Together with their families',
-    scrollCue: 'Begin our story',
     story: {
-      eyebrow: 'Where it all began',
-      title: 'Our Story',
       kicker: 'One rainy afternoon, one shared umbrella.',
       heading: 'A quiet hello became a lifetime of choosing each other.',
       text: 'Eve and Ray first met over coffee in Makati, where a quick introduction stretched into hours of conversation. Through Sunday drives, family dinners, and every ordinary day in between, they found a love that felt steady, joyful, and unmistakably like home.',
-      photoCaption: 'The beginning of always',
       photoAlt: 'Eve and Ray together',
       quote: 'In you, I found both my greatest adventure and my safest place.',
     },
     promise: {
-      eyebrow: 'The next chapter',
-      title: 'The promise\nof forever.',
       text: 'With grateful hearts, we invite you to witness the day we begin our forever.',
-      photoAlt: 'Eve and Ray embracing',
-    },
-    gallery: {
-      eyebrow: 'Captured in between',
-      title: 'The Gallery',
-      intro: 'The laughter, the quiet glances, and the little moments that led us here.',
-      instructions: 'Use the arrows or swipe through the photographs.',
-      filmLabel: 'Watch our prenup film',
-      filmUrl: undefined,
     },
     attireNote: 'Please avoid wearing white',
     guestGuide: {
@@ -142,7 +96,6 @@ export const sampleWedding: WeddingExperience = {
   // ============================================================
   schedule: {
     ceremony: {
-      title: 'Ceremony',
       dateTime: '2027-12-18T15:30:00+08:00',
       timeLabel: '3:30 PM',
       venue: 'Chapel on the Hill',
@@ -150,7 +103,6 @@ export const sampleWedding: WeddingExperience = {
       mapUrl: 'https://www.google.com/maps/search/?api=1&query=Chapel+on+the+Hill+Don+Bosco+Batulao',
     },
     reception: {
-      title: 'Reception',
       dateTime: '2027-12-18T17:30:00+08:00',
       timeLabel: '5:30 PM',
       venue: 'Splendido Taal Country Club',
@@ -160,21 +112,8 @@ export const sampleWedding: WeddingExperience = {
     dressCode: {
       name: 'Black Tie Optional',
       description: 'We invite you to dress in timeless evening elegance.',
-      colors: ['#A8AD99', '#B5A58E', '#C6B48D', '#4B463D'],
     },
   },
-
-  // ============================================================
-  // LOVE STORY TIMELINE
-  // Optional structured story data for templates that display a timeline.
-  // ============================================================
-  chapters: [{
-    id: 'our-story',
-    order: 1,
-    eyebrow: 'Chapter I',
-    title: 'Our Story',
-    blocks: [{ type: 'paragraph', text: 'A chance meeting over coffee became a love grounded in friendship, faith, and family.' }],
-  }],
 
   // ============================================================
   // GALLERY

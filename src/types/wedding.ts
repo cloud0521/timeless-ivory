@@ -1,8 +1,6 @@
-import type { StoryChapter } from './content';
 import type { RSVPConfig } from './rsvp';
 
 export interface EventDetails {
-  title: string;
   dateTime: string;
   timeLabel: string;
   venue: string;
@@ -45,11 +43,9 @@ export interface WeddingExperience {
     slug: string;
     coupleNames: string;
     shortNames: string;
-    monogramAlt: string;
     weddingDate: string;
   };
   branding: {
-    companyName: string;
     signature: string;
   };
   opening: {
@@ -59,24 +55,8 @@ export interface WeddingExperience {
     familyLine: string;
     revealLine: string;
   };
-  templateId: string;
   assets: {
-    hero: string;
-    hero2: string;
     heroNoBorder: string;
-    storyPortrait?: string;
-    storyDetail?: string;
-    promisePortrait?: string;
-    ceremonyVenue?: string;
-    receptionVenue?: string;
-    attireBackground?: string;
-    attirePalette?: string;
-    florals: {
-      corner: string;
-      center: string;
-      wedding: string;
-      cardBottom: string;
-    };
     leaves: {
       leaves1: string;
     };
@@ -87,30 +67,15 @@ export interface WeddingExperience {
   };
   copy: {
     coverKicker: string;
-    scrollCue: string;
     story?: {
-      eyebrow: string;
-      title: string;
       kicker: string;
       heading: string;
       text: string;
-      photoCaption?: string;
       photoAlt?: string;
       quote?: string;
     };
     promise?: {
-      eyebrow: string;
-      title: string;
       text: string;
-      photoAlt?: string;
-    };
-    gallery: {
-      eyebrow: string;
-      title: string;
-      intro: string;
-      instructions: string;
-      filmLabel?: string;
-      filmUrl?: string;
     };
     attireNote: string;
     guestGuide: {
@@ -126,10 +91,8 @@ export interface WeddingExperience {
     dressCode: {
       name: string;
       description: string;
-      colors: string[];
     };
   };
-  chapters?: StoryChapter[];
   gallery: GalleryItem[];
   entourage?: EntourageMember[];
   gifts?: GiftOption[];
