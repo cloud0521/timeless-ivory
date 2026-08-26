@@ -39,7 +39,12 @@
   --rule:rgba(126,98,57,.38);
   --serif:'Newsreader',Georgia,serif;
   --script:'Great Vibes',cursive;
-  --sans:'Manrope',sans-serif
+  --sans:'Manrope',sans-serif;
+  --space-section-xs:clamp(3.5rem,8vw,5rem);
+  --space-section-sm:clamp(5rem,10vw,7rem);
+  --space-section-md:clamp(6.5rem,12vw,9rem);
+  --space-section-lg:clamp(8rem,14vw,12rem);
+  --space-section-xl:clamp(10rem,16vw,15rem)
 }
 
 * {
@@ -103,15 +108,15 @@ img {
 }
 
 .ti-details {
-  order:4
-}
-
-.ti-party-attire {
   order:5
 }
 
-.ti-story {
+.ti-party-attire {
   order:6
+}
+
+.ti-story {
+  order:4
 }
 
 .ti-gallery-section {
@@ -158,6 +163,42 @@ img {
 
 .ti-label p {
   margin:0
+}
+
+.ti-section-label {
+  position:relative;
+  z-index:8;
+  display:grid;
+  justify-items:start;
+  color:var(--gold);
+  font-family:var(--serif);
+  text-align:left;
+  text-transform:uppercase
+}
+
+.ti-section-label span {
+  font-size:.78rem;
+  letter-spacing:.25em;
+  line-height:1
+}
+
+.ti-section-label p {
+  margin:.72rem 0 0;
+  font-size:.58rem;
+  letter-spacing:.34em;
+  line-height:1.55
+}
+
+.ti-section-label i {
+  width:2.3rem;
+  height:1px;
+  margin-top:1rem;
+  background:currentColor
+}
+
+.ti-section-label--center {
+  justify-items:center;
+  text-align:center
 }
 
 .ti-mark {
@@ -517,6 +558,7 @@ img {
   position:absolute;
   width:95%;
   aspect-ratio:2/3;
+  container-type:inline-size;
   background-color: #daceb7;
   border: 2px double #b89758;
   pointer-events: none;
@@ -553,24 +595,25 @@ img {
   margin:0
 }
 .ti-save-date-content h2:nth-of-type(1){
-  position: absolute;
-
+  top:34.5%
 }
 .ti-save-date-content h2:nth-of-type(2){
-  position: absolute;
-  margin-top: 5rem;
+  top:49.5%;
+  margin-top:0
 }
 .ti-save-date-content img:nth-of-type(1){
-  position: absolute;
-  top:32%;
+  top:44.5%;
   left:50%;
+  right:auto;
+  bottom:auto;
+  width:18%;
   transform: translateX(-50%);
 }
 .ti-save-date-content img{
   position: absolute;
   right:0;
   bottom:0;
-  width:180px;
+  width:30%;
   opacity: .4;
 }
 
@@ -608,7 +651,6 @@ img {
 }
 
 .ti-save-date-content h2 {
-  top:34.5%;
   display:flex;
   flex-direction:column;
   color:inherit;
@@ -1782,10 +1824,6 @@ img {
   text-align:left
 }
 
-.ti-faqs button.is-reversed {
-  grid-template-areas:'chevron question number'
-}
-
 .ti-faq-number {
   grid-area:number;
   color:#a58b63;
@@ -1801,19 +1839,11 @@ img {
   text-align:center
 }
 
-.ti-faqs button.is-reversed .ti-faq-question {
-  text-align:center
-}
-
 .ti-faq-chevron {
   grid-area:chevron;
   width:.8rem;
   justify-self:end;
   transition:transform .45s cubic-bezier(.22,1,.36,1)
-}
-
-.ti-faqs button.is-reversed .ti-faq-chevron {
-  justify-self:start
 }
 
 .ti-faqs button[aria-expanded='true'] .ti-faq-chevron {
@@ -1927,7 +1957,7 @@ img {
     margin-top:28svh
   }
   .ti-intro-names>img {
-    top:8.5rem;
+    top:6.5rem;
     width:9rem
   }
   .ti-intro-names h1 {
@@ -1993,7 +2023,7 @@ img {
     margin-top:19svh
   }
   .ti-intro-names>img {
-    top:10rem;
+    top:7rem;
     width:11rem
   }
   .ti-intro-names h1 {
@@ -3371,5 +3401,456 @@ img {
     top:auto;
     width:38rem;
     height:auto
+  }
+}
+
+/* =========================================================
+   RESPONSIVE EDITORIAL SYSTEM
+   Mobile remains the baseline. Tablet and desktop gain
+   card-specific compositions on the same continuous paper.
+   ========================================================= */
+
+.ti-details-label {
+  position:absolute;
+  top:4rem;
+  left:1.35rem
+}
+
+.ti-countdown-section-label {
+  position:absolute;
+  top:3rem;
+  left:1.35rem;
+  margin:0
+}
+
+.ti-rsvp-section-label {
+  margin:0 auto 4.25rem
+}
+
+.ti-present-inner>.ti-section-label {
+  margin-bottom:3.5rem
+}
+
+.ti-few-notes>.ti-section-label {
+  margin:0 auto -1.5rem
+}
+
+@media (min-width:768px) {
+  .ti-section-label span {
+    font-size:.82rem
+  }
+
+  .ti-section-label p {
+    font-size:.61rem
+  }
+
+  .ti-save-date {
+    min-height:70rem;
+    padding:var(--space-section-sm) 4vw var(--space-section-md)
+  }
+
+  .ti-save-date-wrap {
+    width:min(88vw,52rem)
+  }
+
+  .ti-save-date .ti-section-label {
+    position:absolute;
+    top:0;
+    width:100%
+  }
+
+  .ti-save-date-card {
+    width:min(82vw,46rem);
+    margin-top:5.5rem;
+    aspect-ratio:4/5
+  }
+
+  .ti-portrait {
+    width:100%;
+    min-height:64rem
+  }
+
+  .ti-invitation-label {
+    top:8rem;
+    left:7vw
+  }
+
+  .ti-invitation-copy {
+    top:18rem;
+    left:8vw;
+    width:38%
+  }
+
+  .ti-invitation-family {
+    margin:0 0 4rem;
+    font-size:clamp(1.7rem,2.7vw,2.35rem)
+  }
+
+  .ti-invitation-copy h2 {
+    width:100%;
+    font-size:clamp(3.25rem,6vw,5.25rem)
+  }
+
+  .ti-invitation-photo {
+    top:11rem;
+    right:-4vw;
+    width:58%;
+    height:42rem
+  }
+
+  .ti-invitation-photo img {
+    position:static;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:52% 52%;
+    scale:1
+  }
+
+  .ti-invitation-signature {
+    right:6vw;
+    bottom:5rem;
+    width:32%
+  }
+
+  .ti-story {
+    display:grid;
+    grid-template-columns:minmax(12rem,.72fr) minmax(22rem,1.28fr);
+    grid-template-areas:
+      'label label'
+      'opening image'
+      'statement image'
+      'body image'
+      'reflection reflection'
+      'signature signature';
+    align-items:center;
+    padding:var(--space-section-md) 7vw var(--space-section-lg);
+    column-gap:clamp(3rem,7vw,7rem)
+  }
+
+  .ti-story-marker { grid-area:label }
+  .ti-story-opening {
+    grid-area:opening;
+    max-width:18rem;
+    margin:8rem 0 0;
+    text-align:left
+  }
+  .ti-story-image {
+    grid-area:image;
+    width:min(100%,42rem);
+    margin:6rem 0 0
+  }
+  .ti-story-statement {
+    grid-area:statement;
+    max-width:20rem;
+    margin:3rem 0 0;
+    text-align:left
+  }
+  .ti-story-body {
+    grid-area:body;
+    width:100%;
+    max-width:34rem;
+    margin:2rem 0 0;
+    text-align:left
+  }
+  .ti-story-reflection {
+    grid-area:reflection;
+    margin-top:7rem
+  }
+  .ti-story-signature { grid-area:signature }
+
+  .ti-details-label {
+    top:5rem;
+    left:7vw
+  }
+
+  .ti-countdown-section-label {
+    top:4rem;
+    left:7vw
+  }
+
+  .ti-ceremony {
+    padding-inline:7vw
+  }
+
+  .ti-ceremony-church {
+    width:min(88vw,64rem)
+  }
+
+  .ti-party {
+    padding-inline:7vw
+  }
+
+  .ti-entourage-groups {
+    width:min(100%,52rem);
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    column-gap:5rem
+  }
+
+  .ti-attire-card {
+    min-height:65rem;
+    padding:var(--space-section-md) 7vw
+  }
+
+  .ti-attire-copy {
+    width:48%;
+    max-width:34rem
+  }
+
+  .ti-attire-card h2 {
+    margin-top:5.5rem
+  }
+
+  .ti-attire-illustration {
+    right:2vw;
+    bottom:3rem;
+    width:min(50%,40rem)
+  }
+
+  .ti-memory-gallery {
+    min-height:60rem
+  }
+
+  .ti-memory-label {
+    top:6rem;
+    left:7vw;
+    gap:0
+  }
+
+  .ti-memory-caption {
+    top:15rem;
+    left:7vw;
+    width:24%;
+    max-width:18rem;
+    font-size:clamp(1.75rem,3.2vw,2.7rem)
+  }
+
+  .ti-memory-photo-stage {
+    inset:7rem 3vw 6rem 28vw
+  }
+
+  .ti-memory-layer--portrait {
+    top:7%;
+    width:min(48%,25rem)
+  }
+
+  .ti-memory-layer--landscape {
+    top:17%;
+    width:min(90%,58rem)
+  }
+
+  .ti-memory-layer--square {
+    top:10%;
+    width:min(62%,34rem)
+  }
+
+  .ti-rsvp {
+    padding:var(--space-section-md) 5vw
+  }
+
+  .ti-rsvp-stationery {
+    width:min(90vw,56rem);
+    margin:auto
+  }
+
+  .ti-rsvp-form {
+    width:min(100%,38rem)
+  }
+
+  .ti-rsvp-attendance {
+    justify-content:center;
+    gap:4rem
+  }
+
+  .ti-present-inner {
+    width:min(90vw,48rem)
+  }
+
+  .ti-present-glass {
+    width:min(78%,36rem)
+  }
+
+  .ti-few-notes {
+    padding-inline:7vw
+  }
+
+  .ti-faqs {
+    width:min(100%,48rem)
+  }
+}
+
+@media (min-width:1200px) {
+  .ti-section-label span {
+    font-size:.86rem
+  }
+
+  .ti-section-label p {
+    font-size:.64rem
+  }
+
+  .ti-save-date {
+    min-height:82rem;
+    padding-top:7rem
+  }
+
+  .ti-save-date-wrap {
+    width:min(72vw,64rem)
+  }
+
+  .ti-save-date-card {
+    width:min(62vw,54rem);
+    aspect-ratio:4/5
+  }
+
+  .ti-portrait {
+    min-height:72rem
+  }
+
+  .ti-invitation-label {
+    left:max(7vw,calc((100vw - 90rem)/2))
+  }
+
+  .ti-invitation-copy {
+    left:max(10vw,calc((100vw - 78rem)/2));
+    width:min(31vw,29rem)
+  }
+
+  .ti-invitation-photo {
+    top:8rem;
+    right:max(4vw,calc((100vw - 94rem)/2));
+    width:min(56vw,54rem);
+    height:52rem
+  }
+
+  .ti-invitation-floral {
+    left:-3rem;
+    width:min(34vw,35rem)
+  }
+
+  .ti-invitation-signature {
+    right:max(8vw,calc((100vw - 82rem)/2));
+    width:20rem
+  }
+
+  .ti-story {
+    grid-template-columns:minmax(20rem,.8fr) minmax(35rem,1.2fr);
+    max-width:100%;
+    padding:9rem max(8vw,calc((100vw - 90rem)/2)) 12rem;
+    column-gap:clamp(6rem,9vw,10rem)
+  }
+
+  .ti-story-image {
+    width:min(100%,48rem)
+  }
+
+  .ti-story-opening {
+    font-size:clamp(2.3rem,3vw,3.5rem)
+  }
+
+  .ti-story-statement {
+    font-size:clamp(2rem,2.4vw,3rem)
+  }
+
+  .ti-details-label {
+    left:max(7vw,calc((100vw - 90rem)/2))
+  }
+
+  .ti-countdown-section-label {
+    left:max(7vw,calc((100vw - 90rem)/2))
+  }
+
+  .ti-ceremony {
+    min-height:90rem;
+    padding-inline:max(7vw,calc((100vw - 90rem)/2))
+  }
+
+  .ti-ceremony-title h2 {
+    font-size:clamp(9rem,11vw,12rem)
+  }
+
+  .ti-ceremony-church {
+    width:min(70vw,68rem)
+  }
+
+  .ti-reception-building {
+    width:min(76vw,74rem)
+  }
+
+  .ti-party {
+    padding:10rem max(8vw,calc((100vw - 88rem)/2)) 12rem
+  }
+
+  .ti-entourage-groups {
+    width:min(100%,70rem);
+    grid-template-columns:repeat(2,minmax(18rem,1fr));
+    column-gap:9rem
+  }
+
+  .ti-party-attire {
+    padding-right:0;
+    padding-left:0
+  }
+
+  .ti-attire-card {
+    width:100%;
+    min-height:74rem;
+    margin:0;
+    padding:9rem max(8vw,calc((100vw - 88rem)/2))
+  }
+
+  .ti-attire-copy {
+    width:min(42vw,38rem)
+  }
+
+  .ti-attire-card h2 span {
+    font-size:clamp(6rem,6vw,7.5rem)
+  }
+
+  .ti-attire-illustration {
+    right:max(6vw,calc((100vw - 94rem)/2));
+    bottom:4rem;
+    width:min(43vw,46rem);
+    max-height:62rem;
+    object-fit:contain
+  }
+
+  .ti-memory-gallery {
+    min-height:68rem
+  }
+
+  .ti-memory-label,
+  .ti-memory-caption {
+    left:max(7vw,calc((100vw - 90rem)/2))
+  }
+
+  .ti-memory-photo-stage {
+    inset:6rem max(5vw,calc((100vw - 96rem)/2)) 7rem 28vw
+  }
+
+  .ti-rsvp-stationery {
+    width:min(82vw,64rem);
+    padding:8rem 8rem 6rem
+  }
+
+  .ti-present-inner {
+    width:min(76vw,56rem)
+  }
+
+  .ti-present-glass {
+    width:min(70%,39rem)
+  }
+
+  .ti-few-notes {
+    min-height:100svh;
+    padding:10rem max(8vw,calc((100vw - 88rem)/2)) 12rem
+  }
+
+  .ti-faqs {
+    width:min(100%,56rem)
+  }
+
+  .ti-footer {
+    min-height:110svh
   }
 }

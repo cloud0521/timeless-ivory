@@ -115,18 +115,29 @@ function Mark({
    SECTION LABEL
 ========================================================= */
 
-function Label({
-  index,
-  children,
+function SectionLabel({
+  number,
+  title,
+  align = 'left',
+  className = '',
+  showDivider = true,
 }) {
-  return (
-    <div className="ti-label">
-      <span>
-        {String(index).padStart(2, '0')}
-      </span>
+  const reduced = useReducedMotion();
 
-      <p>{children}</p>
-    </div>
+  return (
+    <motion.div
+      className={`ti-section-label ti-section-label--${align} ${className}`.trim()}
+      initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.55 }}
+      transition={{ duration: reduced ? 0.1 : 0.75, ease }}
+    >
+      <span>
+        {String(number).padStart(2, '0')}
+      </span>
+      <p>{title}</p>
+      {showDivider && <i aria-hidden="true" />}
+    </motion.div>
   );
 }
 
@@ -204,9 +215,7 @@ function SaveTheDate({ identity }) {
     >
       <Fade className="ti-save-date-wrap">
 
-        <Label index={1}>
-          Save the date
-        </Label>
+        <SectionLabel number={1} title="Save the date" align="center" />
 
         <div className="ti-save-date-card">
            <img
@@ -243,7 +252,7 @@ function SaveTheDate({ identity }) {
             <p className="ti-std-follow">
               Formal invitation<br />to follow
             </p>
-              <img src={page1leave}></img>
+              <img src={page1leave} alt="" />
           </div>
         </div>
 
@@ -291,8 +300,7 @@ function OpeningGate({
       }}
     >
       <div className='btleaf'>
-        <img src={page1leave} alt="">
-        </img>
+        <img src={page1leave} alt="" />
       </div>
       <div className="ti-gate-center">
 
@@ -307,7 +315,7 @@ function OpeningGate({
 
         <h1>
           <span>{firstName}</span>
-            <img src={page1and}></img>
+            <img src={page1and} alt="" />
           <span>{secondName}</span>
         </h1>
 
@@ -447,11 +455,7 @@ function MemoryGallery({ gallery, names }) {
         touch.current = null;
       }}
     >
-      <div className="ti-memory-label">
-        <span>08</span>
-        <p>Our moments</p>
-        <i aria-hidden="true" />
-      </div>
+      <SectionLabel number={8} title="Our moments" className="ti-memory-label" />
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
@@ -574,6 +578,7 @@ function PresentCard({ gift, names }) {
       <span className="ti-present-botanical ti-present-botanical--bottom" aria-hidden="true" />
 
       <div className="ti-present-inner">
+        <SectionLabel number={10} title="With love and gratitude" align="center" />
         <motion.div className="ti-present-ornament" aria-hidden="true" {...reveal()}>
           <Gift />
           <i />
@@ -631,6 +636,7 @@ function PresentCard({ gift, names }) {
 function FewNotesCard({ guide, faqs, openFaq, setOpenFaq }) {
   return (
     <section className="ti-few-notes" aria-labelledby="few-notes-title">
+      <SectionLabel number={11} title="A few thoughtful notes" align="center" />
       <Fade className="ti-few-notes-heading">
         <span>{guide?.eyebrow || 'Guest guide'}</span>
         <h2 id="few-notes-title">{guide?.title || 'A few thoughtful notes'}</h2>
@@ -642,7 +648,7 @@ function FewNotesCard({ guide, faqs, openFaq, setOpenFaq }) {
           <article key={faq.id}>
             <button
               type="button"
-              className={index % 2 === 0 ? 'is-forward' : 'is-reversed'}
+              className="is-forward"
               onClick={() => setOpenFaq(openFaq === faq.id ? null : faq.id)}
               aria-expanded={openFaq === faq.id}
             >
@@ -1456,17 +1462,7 @@ export default function App() {
           id="portrait"
           aria-labelledby="invitation-heading"
         >
-          <motion.div
-            className="ti-invitation-label"
-            initial={{ opacity: 0, y: reduced ? 0 : 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: reduced ? 0.1 : 0.75, ease }}
-          >
-            <span>02</span>
-            <p>The invitation</p>
-            <i aria-hidden="true" />
-          </motion.div>
+          <SectionLabel number={2} title="The invitation" className="ti-invitation-label" />
 
           <motion.div
             className="ti-invitation-copy"
@@ -1544,6 +1540,7 @@ export default function App() {
           className="ti-details"
           id="details"
         >
+          <SectionLabel number={4} title="Wedding day" className="ti-details-label" />
           <div className="ti-events">
             <article className="ti-ceremony" aria-labelledby="ceremony-venue">
               <motion.header
@@ -1730,6 +1727,12 @@ export default function App() {
             }}
           >
 
+            <SectionLabel
+              number={5}
+              title="Until we say I do"
+              className="ti-countdown-section-label"
+            />
+
             <div
               className="ti-countdown-ornament"
               aria-hidden="true"
@@ -1823,17 +1826,7 @@ export default function App() {
             id="story"
             aria-labelledby="story-heading"
           >
-            <motion.div
-              className="ti-story-marker"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ duration: reduced ? 0.1 : 0.75, ease }}
-            >
-              <span>03</span>
-              <p>Where it all<br />began</p>
-              <i aria-hidden="true" />
-            </motion.div>
+            <SectionLabel number={3} title="Where it all began" className="ti-story-marker" />
 
             <motion.p
               className="ti-story-opening"
@@ -1941,11 +1934,7 @@ export default function App() {
           {entourage.length >
             0 && (
             <div className="ti-party">
-              <div className="ti-entourage-marker">
-                <span>05</span>
-                <p>Our people</p>
-                <i aria-hidden="true" />
-              </div>
+              <SectionLabel number={6} title="Our people" className="ti-entourage-marker" />
 
               <motion.header
                 className="ti-entourage-heading"
@@ -2018,11 +2007,7 @@ export default function App() {
 
           <div className="ti-attire-card">
             <div className="ti-attire-copy">
-              <div className="ti-attire-marker">
-                <span>06</span>
-                <p>Attire</p>
-                <i aria-hidden="true" />
-              </div>
+              <SectionLabel number={7} title="Attire" className="ti-attire-marker" />
 
               <h2>
                 <span>Formal</span>
@@ -2072,6 +2057,7 @@ export default function App() {
           id="rsvp"
         >
           <div className="ti-rsvp-stationery">
+            <SectionLabel number={9} title="Kindly reply" align="center" className="ti-rsvp-section-label" />
             <header className="ti-rsvp-heading">
               <span className="ti-rsvp-botanical" aria-hidden="true">◇</span>
               <p className="ti-rsvp-eyebrow">Kindly reply</p>
