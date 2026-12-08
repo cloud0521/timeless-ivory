@@ -11,6 +11,7 @@ export interface EventDetails {
 export interface GalleryItem {
   id: string;
   src: string;
+  srcSet?: string;
   alt: string;
   caption?: string;
   focalPoint?: string;

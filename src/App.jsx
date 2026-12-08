@@ -8,6 +8,7 @@ import {
 import {
   AnimatePresence,
   motion,
+  useInView,
   useReducedMotion,
 } from 'framer-motion';
 
@@ -22,24 +23,18 @@ import {
 
 import { useWeddingExperience } from './contexts/WeddingExperienceContext';
 
-import {
-  isSupabaseConfigured,
-  supabase,
-  weddingSlug,
-} from './lib/supabase';
-
-import attireIllustration from './assets/attire-illustration.png';
-import attirePalette from './assets/attire-palette.png';
-import ceremonyChurch from './assets/ceremony-church.png';
-import erMonogram from './assets/er-monogram.png';
-import invitationFloralLarge from './assets/invitation-floral-large.png';
-import invitationSprig from './assets/invitation-sprig.png';
-import receptionVenueIllustration from './assets/reception-venue-illustration.png';
-import storyUmbrellaCouple from './assets/story-umbrella-couple.png';
-import page1and from './assets/sample-wedding/extras/and.png';
-import page1btn from './assets/sample-wedding/extras/btn.png';
-import page1leave from './assets/sample-wedding/leaves/btleaf.png';
-import page2tlleave from './assets/sample-wedding/leaves/leave1.png';
+import attireIllustration from './assets/attire-illustration.webp';
+import attirePalette from './assets/attire-palette.webp';
+import ceremonyChurch from './assets/ceremony-church.webp';
+import erMonogram from './assets/er-monogram.webp';
+import invitationFloralLarge from './assets/invitation-floral-large.webp';
+import invitationSprig from './assets/invitation-sprig.webp';
+import receptionVenueIllustration from './assets/reception-venue-illustration.webp';
+import storyUmbrellaCouple from './assets/story-umbrella-couple.webp';
+import page1and from './assets/sample-wedding/extras/and.webp';
+import page1btn from './assets/sample-wedding/extras/btn.webp';
+import page1leave from './assets/sample-wedding/leaves/btleaf.webp';
+import page2tlleave from './assets/sample-wedding/leaves/leave1.webp';
 
 
 /* =========================================================
@@ -47,6 +42,95 @@ import page2tlleave from './assets/sample-wedding/leaves/leave1.png';
 ========================================================= */
 
 const ease = [0.22, 1, 0.36, 1];
+const motionTime = {
+  micro: 0.2,
+  support: 0.56,
+  feature: 0.86,
+  scene: 1.08,
+  reduced: 0.12,
+};
+const onceInView = { once: true, amount: 'some' };
+
+function revealOnView(reduced, { distance = 0, delay = 0, duration = motionTime.support, opacity = 1 } = {}) {
+  const rest = distance ? { opacity, y: 0 } : { opacity };
+  return {
+    initial: reduced ? rest : { opacity: 0, ...(distance && { y: distance }) },
+    whileInView: rest,
+    viewport: onceInView,
+    transition: { duration: reduced ? 0 : duration, delay: reduced ? 0 : delay, ease },
+  };
+}
+
+function coverReveal(reduced, delay, { distance = 0, duration = motionTime.support, mask = false, opacity = 1 } = {}) {
+  const rest = { opacity };
+  const initial = { opacity: 0 };
+  if (distance) {
+    rest.y = 0;
+    initial.y = distance;
+  }
+  if (mask && !reduced) {
+    rest.clipPath = 'inset(-25% -12% -25% -12%)';
+    rest.transitionEnd = { clipPath: 'none' };
+    initial.clipPath = 'inset(125% -12% -25% -12%)';
+  }
+  return {
+    initial: reduced ? { opacity: 0 } : initial,
+    animate: reduced ? { opacity } : rest,
+    transition: { duration: reduced ? motionTime.reduced : duration, delay: reduced ? 0 : delay, ease },
+  };
+}
+
+function usePortraitBreathing(entered) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const image = ref.current;
+    if (!entered || !image?.animate || !window.IntersectionObserver) return;
+
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let animation;
+    const sync = () => {
+      if (preference.matches) {
+        animation?.cancel();
+        animation = undefined;
+      } else if (visible && !document.hidden) {
+        animation ??= image.animate(
+          [
+            { transform: 'none', easing: 'ease-in-out' },
+            { transform: 'scale(1.032)', easing: 'ease-in-out' },
+            { transform: 'none' },
+          ],
+          { duration: 24000, iterations: Infinity },
+        );
+        animation.play();
+      } else {
+        animation?.pause();
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.15;
+      sync();
+    }, { threshold: 0.15 });
+
+    observer.observe(image);
+    document.addEventListener('visibilitychange', sync);
+    preference.addEventListener('change', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      preference.removeEventListener('change', sync);
+      animation?.cancel();
+    };
+  }, [entered]);
+
+  return ref;
+}
+
+const galleryImageSizes = '(min-width: 1000px) min(65vw, 928px), 90vw';
+const isSupabaseConfigured = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+);
 
 
 /* =========================================================
@@ -63,23 +147,7 @@ function Fade({
   return (
     <motion.div
       className={className}
-      initial={{
-        opacity: 0,
-        y: reduced ? 0 : 24,
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-      }}
-      viewport={{
-        once: true,
-        amount: 0.18,
-      }}
-      transition={{
-        duration: reduced ? 0.1 : 0.9,
-        delay,
-        ease,
-      }}
+      {...revealOnView(reduced, { distance: 8, delay, duration: motionTime.feature })}
     >
       {children}
     </motion.div>
@@ -94,19 +162,28 @@ function Fade({
 function Mark({
   initials,
   className = '',
+  reveal = false,
 }) {
+  const reduced = useReducedMotion();
   return (
-    <span
+    <motion.span
       className={`ti-mark ${className}`}
       role="img"
       aria-label={`${initials} wedding monogram`}
+      {...(reveal && {
+        initial: { opacity: 0, scale: reduced ? 1 : 0.985 },
+        animate: { opacity: 1, scale: 1 },
+        transition: { duration: reduced ? motionTime.reduced : motionTime.feature, ease },
+      })}
     >
       <img
         src={erMonogram}
+        width="540"
+        height="540"
         alt=""
         aria-hidden="true"
       />
-    </span>
+    </motion.span>
   );
 }
 
@@ -127,10 +204,7 @@ function SectionLabel({
   return (
     <motion.div
       className={`ti-section-label ti-section-label--${align} ${className}`.trim()}
-      initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.55 }}
-      transition={{ duration: reduced ? 0.1 : 0.75, ease }}
+      {...revealOnView(reduced)}
     >
       <span>
         {String(number).padStart(2, '0')}
@@ -177,6 +251,63 @@ function RollingCountdownValue({ value }) {
 
 
 /* =========================================================
+   COUNTDOWN
+========================================================= */
+
+function CountdownUnits({ weddingDate }) {
+  const ref = useRef(null);
+  const visible = useInView(ref);
+  const deadline = Date.parse(weddingDate);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    let interval;
+    const sync = () => {
+      window.clearInterval(interval);
+      if (document.hidden) return;
+      setNow(Date.now());
+      if (Date.now() < deadline) {
+        interval = window.setInterval(() => {
+          const time = Date.now();
+          setNow(time);
+          if (time >= deadline) window.clearInterval(interval);
+        }, 1000);
+      }
+    };
+
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [deadline, visible]);
+
+  const seconds = Math.floor(Math.max(0, deadline - now) / 1000);
+  const units = [
+    ['Days', Math.floor(seconds / 86400)],
+    ['Hours', Math.floor((seconds % 86400) / 3600)],
+    ['Minutes', Math.floor((seconds % 3600) / 60)],
+    ['Seconds', seconds % 60],
+  ];
+
+  return (
+    <div ref={ref} className="ti-countdown-units" aria-label="Time remaining until the wedding">
+      {units.map(([label, value]) => (
+        <span className="ti-countdown-unit" key={label}>
+          <i>{label}</i>
+          <strong>
+            <RollingCountdownValue value={String(value).padStart(2, '0')} />
+          </strong>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* =========================================================
    SAVE THE DATE
 ========================================================= */
 
@@ -219,7 +350,7 @@ function SaveTheDate({ identity }) {
 
         <div className="ti-save-date-card">
            <img
-            className="ti-page2-leave"
+            loading="lazy" decoding="async" className="ti-page2-leave"
             src={
               page2tlleave
             }
@@ -237,7 +368,7 @@ function SaveTheDate({ identity }) {
             <h2>
               <span>{firstName}</span>
             </h2>
-               <img src={page1and}/>
+               <img src={page1and} alt="" />
                <h2>
               <span>{secondName}</span>
             </h2>
@@ -269,22 +400,22 @@ function SaveTheDate({ identity }) {
 function OpeningGate({
   identity,
   opening,
+  onOpening,
   onEnter,
 }) {
   const [firstName, secondName] =
     identity.coupleNames.split(/\s*&\s*/);
 
   const [leaving, setLeaving] = useState(false);
+  const openingStarted = useRef(false);
 
   const reduced = useReducedMotion();
 
   const enter = () => {
+    if (openingStarted.current) return;
+    openingStarted.current = true;
+    onOpening();
     setLeaving(true);
-
-    window.setTimeout(
-      onEnter,
-      reduced ? 100 : 1000,
-    );
   };
 
   return (
@@ -296,17 +427,22 @@ function OpeningGate({
           : { opacity: 1 }
       }
       transition={{
-        duration: reduced ? 0.1 : 0.9,
+        duration: reduced ? motionTime.reduced : motionTime.feature,
+        ease,
+      }}
+      onAnimationComplete={(target) => {
+        if (target.opacity === 0) onEnter();
       }}
     >
       <div className='btleaf'>
-        <img src={page1leave} alt="" />
+        <img src={page1leave} alt="" width="640" height="960" fetchPriority="high" />
       </div>
       <div className="ti-gate-center">
 
         <Mark
           initials={identity.shortNames}
           className="ti-mark--gate"
+          reveal
         />
 
         <p>
@@ -315,7 +451,7 @@ function OpeningGate({
 
         <h1>
           <span>{firstName}</span>
-            <img src={page1and} alt="" />
+            <img src={page1and} alt="" width="720" height="360" />
           <span>{secondName}</span>
         </h1>
 
@@ -330,7 +466,7 @@ function OpeningGate({
           Open invitation
             
         </button>
-        <img src={page1btn} type="button"
+        <img src={page1btn} alt="" width="480" height="462"
           onClick={enter} className='btn'/>
 
       </div>
@@ -364,8 +500,12 @@ function MemoryGallery({ gallery, names }) {
   const [photoModes, setPhotoModes] = useState({});
   const reduced = useReducedMotion();
   const touch = useRef(null);
-  const timer = useRef(null);
   const imageCache = useRef(new Map());
+  const galleryRef = useRef(null);
+  const activeImage = useRef(null);
+  const outgoingSrc = useRef(null);
+  const galleryNearby = useInView(galleryRef, { once: true, margin: '300px 0px' });
+  const loadingPhoto = useRef(false);
 
   const preloadPhoto = (photo) => {
     if (!photo?.src) return Promise.resolve();
@@ -373,15 +513,24 @@ function MemoryGallery({ gallery, names }) {
 
     const request = new Promise((resolve) => {
       const image = new Image();
-      image.onload = () => {
+      image.decoding = 'async';
+      if (photo.srcSet) {
+        image.sizes = galleryImageSizes;
+        image.srcset = photo.srcSet;
+      }
+      image.onload = async () => {
+        await image.decode().catch(() => {});
         const ratio = image.naturalWidth / image.naturalHeight;
         setPhotoModes((current) => ({
           ...current,
           [photo.id]: classifyMemoryPhoto(photo, ratio),
         }));
-        resolve(image);
+        resolve(true);
       };
-      image.onerror = () => resolve(null);
+      image.onerror = () => {
+        imageCache.current.delete(photo.src);
+        resolve(null);
+      };
       image.src = photo.src;
     });
 
@@ -390,31 +539,31 @@ function MemoryGallery({ gallery, names }) {
   };
 
   useEffect(() => {
+    if (!galleryNearby || !gallery.length) return;
     const nearby = [
       gallery[active],
       gallery[(active + 1) % gallery.length],
       gallery[(active - 1 + gallery.length) % gallery.length],
     ];
     nearby.forEach((photo) => preloadPhoto(photo));
-  }, [active, gallery]);
-
-  useEffect(() => {
-    return () => window.clearTimeout(timer.current);
-  }, []);
+  }, [active, gallery, galleryNearby]);
 
   const goTo = async (next) => {
-    if (next === active || outgoing !== null) return;
+    if (next === active || outgoing !== null || loadingPhoto.current) return;
 
-    await preloadPhoto(gallery[next]);
+    loadingPhoto.current = true;
+    const photo = await preloadPhoto(gallery[next]);
+    loadingPhoto.current = false;
+    if (!photo) return;
 
     if (reduced) {
       setActive(next);
       return;
     }
 
+    outgoingSrc.current = activeImage.current?.currentSrc || gallery[active].src;
     setOutgoing(active);
     setActive(next);
-    timer.current = window.setTimeout(() => setOutgoing(null), 1900);
   };
 
   const move = (direction) => {
@@ -431,6 +580,7 @@ function MemoryGallery({ gallery, names }) {
   return (
     <div
       className="ti-memory-gallery"
+      ref={galleryRef}
       role="region"
       aria-label={`${names}'s wedding moments`}
       tabIndex={0}
@@ -463,8 +613,12 @@ function MemoryGallery({ gallery, names }) {
           key={activePhoto.id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduced ? 0.01 : 0.6, delay: reduced ? 0 : 0.22 }}
+          exit={{ opacity: 0, transition: { duration: motionTime.micro, ease } }}
+          transition={{
+            duration: reduced ? motionTime.reduced : motionTime.support,
+            delay: reduced ? 0 : motionTime.feature / 2,
+            ease,
+          }}
         >
           {activePhoto.caption}
         </motion.p>
@@ -478,10 +632,16 @@ function MemoryGallery({ gallery, names }) {
       >
         <div className="ti-memory-photo-stack">
           <div className={`ti-memory-layer ti-memory-layer--${activeMode}`}>
-            <img
+            <motion.img
+              key={activePhoto.id}
               className="ti-memory-photo"
+              ref={activeImage}
               src={activePhoto.src}
+              srcSet={activePhoto.srcSet}
+              sizes={activePhoto.srcSet ? galleryImageSizes : undefined}
               alt={activePhoto.alt}
+              loading="lazy"
+              decoding="async"
               onLoad={(event) => {
                 const ratio = event.currentTarget.naturalWidth / event.currentTarget.naturalHeight;
                 setPhotoModes((current) => ({
@@ -491,46 +651,33 @@ function MemoryGallery({ gallery, names }) {
               }}
               style={{
                 objectPosition: activePhoto.objectPosition || activePhoto.focalPoint || 'center',
-                transform: `scale(${activePhoto.scale || 1})`,
               }}
+              initial={outgoingPhoto && !reduced ? { scale: (activePhoto.scale || 1) * 1.025 } : false}
+              animate={{ scale: activePhoto.scale || 1 }}
+              transition={{ duration: reduced ? 0 : motionTime.feature, ease }}
             />
           </div>
 
           {outgoingPhoto && (
-            <motion.svg
-              className={`ti-memory-outgoing ti-memory-layer--${outgoingMode}`}
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
+            <motion.div
+              key={outgoingPhoto.id}
+              className={`ti-memory-layer ti-memory-outgoing ti-memory-layer--${outgoingMode}`}
               aria-hidden="true"
               initial={{ opacity: 1 }}
-              animate={{ opacity: reduced ? 0 : 1 }}
-              transition={{ duration: reduced ? 0.45 : 0 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: reduced ? motionTime.reduced : motionTime.feature, ease }}
+              onAnimationComplete={() => setOutgoing(null)}
             >
-              <defs>
-                <filter id="memory-softness" x="-35%" y="-35%" width="170%" height="170%">
-                  <feGaussianBlur stdDeviation="4.5" />
-                </filter>
-                <mask id="memory-dissolve-mask">
-                  <rect width="100" height="100" fill="white" />
-                  <g className="ti-memory-holes" filter="url(#memory-softness)" fill="black">
-                    <circle cx="17" cy="18" r="11" />
-                    <circle cx="67" cy="12" r="10" />
-                    <circle cx="89" cy="42" r="12" />
-                    <circle cx="45" cy="48" r="13" />
-                    <circle cx="14" cy="69" r="12" />
-                    <circle cx="73" cy="78" r="14" />
-                    <circle cx="38" cy="96" r="12" />
-                  </g>
-                </mask>
-              </defs>
-              <image
-                href={outgoingPhoto.src}
-                width="100"
-                height="100"
-                preserveAspectRatio="xMidYMid meet"
-                mask="url(#memory-dissolve-mask)"
+              <motion.img
+                className="ti-memory-photo"
+                src={outgoingSrc.current}
+                alt=""
+                style={{ objectPosition: outgoingPhoto.objectPosition || outgoingPhoto.focalPoint || 'center' }}
+                initial={{ scale: outgoingPhoto.scale || 1 }}
+                animate={{ scale: (outgoingPhoto.scale || 1) * (reduced ? 1 : 0.985) }}
+                transition={{ duration: reduced ? 0 : motionTime.feature, ease }}
               />
-            </motion.svg>
+            </motion.div>
           )}
         </div>
       </button>
@@ -563,14 +710,11 @@ function MemoryGallery({ gallery, names }) {
 
 function PresentCard({ gift, names }) {
   const reduced = useReducedMotion();
+  const glassRef = useRef(null);
+  const glassVisible = useInView(glassRef, { once: true });
   const [titleLead, titleTail = 'and Gratitude'] = gift.title.split(/\s+and\s+/i);
 
-  const reveal = (delay = 0) => ({
-    initial: { opacity: 0, y: reduced ? 0 : 10 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.35 },
-    transition: { duration: reduced ? 0.01 : 0.85, delay, ease },
-  });
+  const reveal = (delay = 0) => revealOnView(reduced, { delay });
 
   return (
     <section className="ti-present" aria-labelledby="present-title">
@@ -600,10 +744,9 @@ function PresentCard({ gift, names }) {
 
         <motion.div
           className="ti-present-glass"
-          initial={{ opacity: 0, scale: reduced ? 1 : 0.985 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: reduced ? 0.01 : 0.95, delay: reduced ? 0 : 0.22, ease }}
+          ref={glassRef}
+          data-revealed={glassVisible || undefined}
+          {...revealOnView(reduced, { duration: motionTime.feature })}
         >
           <span className="ti-present-glass-light" aria-hidden="true" />
 
@@ -634,6 +777,7 @@ function PresentCard({ gift, names }) {
 }
 
 function FewNotesCard({ guide, faqs, openFaq, setOpenFaq }) {
+  const reduced = useReducedMotion();
   return (
     <section className="ti-few-notes" aria-labelledby="few-notes-title">
       <SectionLabel number={11} title="A few thoughtful notes" align="center" />
@@ -660,9 +804,10 @@ function FewNotesCard({ guide, faqs, openFaq, setOpenFaq }) {
             <AnimatePresence>
               {openFaq === faq.id && (
                 <motion.p
-                  initial={{ height: 0, opacity: 0 }}
+                  initial={reduced ? false : { height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  exit={reduced ? undefined : { height: 0, opacity: 0 }}
+                  transition={{ duration: reduced ? 0 : motionTime.micro, ease }}
                 >
                   {faq.answer}
                 </motion.p>
@@ -745,6 +890,7 @@ export default function App() {
     entered,
     setEntered,
   ] = useState(false);
+  const portraitPhoto = usePortraitBreathing(entered);
 
   const [
     music,
@@ -825,65 +971,6 @@ export default function App() {
 
 
   /* ---------------------------------------------------------
-     Countdown
-  --------------------------------------------------------- */
-
-  const [
-    remaining,
-    setRemaining,
-  ] = useState(() =>
-    Math.max(
-      0,
-      new Date(
-        identity.weddingDate,
-      ).getTime() -
-        Date.now(),
-    ),
-  );
-
-
-  const countdown =
-    useMemo(() => {
-      const seconds =
-        Math.floor(
-          remaining / 1000,
-        );
-
-      return [
-        [
-          'Days',
-          Math.floor(
-            seconds / 86400,
-          ),
-        ],
-
-        [
-          'Hours',
-          Math.floor(
-            (
-              seconds % 86400
-            ) / 3600,
-          ),
-        ],
-
-        [
-          'Minutes',
-          Math.floor(
-            (
-              seconds % 3600
-            ) / 60,
-          ),
-        ],
-
-        [
-          'Seconds',
-          seconds % 60,
-        ],
-      ];
-    }, [remaining]);
-
-
-  /* ---------------------------------------------------------
      Audio
   --------------------------------------------------------- */
 
@@ -892,13 +979,11 @@ export default function App() {
 
 
   useEffect(() => {
-    const audio = new Audio(
-      opening.musicSrc ||
-        '/bg-music.mp3',
-    );
+    const audio = new Audio();
 
     audio.loop = true;
-    audio.preload = 'metadata';
+    audio.preload = 'none';
+    audio.src = opening.musicSrc || `${import.meta.env.BASE_URL}bg-music.mp3`;
     audio.volume = 0.32;
 
     audioRef.current =
@@ -911,39 +996,6 @@ export default function App() {
         null;
     };
   }, [opening.musicSrc]);
-
-
-  /* ---------------------------------------------------------
-     Countdown timer
-  --------------------------------------------------------- */
-
-  useEffect(() => {
-    const timer =
-      window.setInterval(
-        () => {
-          setRemaining(
-            Math.max(
-              0,
-
-              new Date(
-                identity.weddingDate,
-              ).getTime() -
-                Date.now(),
-            ),
-          );
-        },
-
-        1000,
-      );
-
-    return () => {
-      window.clearInterval(
-        timer,
-      );
-    };
-  }, [
-    identity.weddingDate,
-  ]);
 
 
   /* ---------------------------------------------------------
@@ -999,9 +1051,12 @@ export default function App() {
      Enter invitation
   --------------------------------------------------------- */
 
-  const enter = () => {
-    setEntered(true);
-
+  const startOpening = () => {
+    for (const src of [assets.leaves.leaves1, assets.underline.underline1, assets.page1and]) {
+      const image = new Image();
+      image.src = src;
+      void image.decode().catch(() => {});
+    }
     audioRef.current
       ?.play()
       .then(() => {
@@ -1017,20 +1072,22 @@ export default function App() {
      Music control
   --------------------------------------------------------- */
 
-  const toggleMusic = () => {
+  const toggleMusic = async () => {
     if (!audioRef.current) {
       return;
     }
 
     if (music) {
       audioRef.current.pause();
+      setMusic(false);
     } else {
-      audioRef.current
-        .play()
-        .catch(() => {});
+      try {
+        await audioRef.current.play();
+        setMusic(true);
+      } catch {
+        setMusic(false);
+      }
     }
-
-    setMusic(!music);
   };
 
 
@@ -1052,12 +1109,13 @@ export default function App() {
       setSubmitting(true);
 
       try {
-        if (!supabase) {
+        if (!isSupabaseConfigured) {
           throw new Error(
             'Supabase is not configured',
           );
         }
 
+        const { supabase, weddingSlug } = await import('./lib/supabase');
         const {
           error,
         } = await supabase.rpc(
@@ -1089,9 +1147,7 @@ export default function App() {
         }
 
         setSubmitted(true);
-      } catch (error) {
-        console.error(error);
-
+      } catch {
         setRsvpError(
           isSupabaseConfigured
             ? 'We could not save your response. Please try again.'
@@ -1112,7 +1168,8 @@ export default function App() {
       <OpeningGate
         identity={identity}
         opening={opening}
-        onEnter={enter}
+        onOpening={startOpening}
+        onEnter={() => setEntered(true)}
       />
     );
   }
@@ -1206,45 +1263,15 @@ export default function App() {
             }
             alt=""
             aria-hidden="true"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 0.8,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 1.6,
-
-              delay: 0.2,
-            }}
+            initial={{ opacity: 0, rotate: reduced ? -8 : -9.1 }}
+            animate={{ opacity: 0.32, rotate: -8 }}
+            transition={{ duration: reduced ? motionTime.reduced : motionTime.scene, ease }}
           />
 
 
           <motion.div
             className="ti-intro-date"
-            initial={{
-              opacity: 0,
-
-              y:
-                reduced
-                  ? 0
-                  : 10,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 0.8,
-
-              delay: 0.35,
-            }}
+            {...coverReveal(reduced, 0.26, { distance: 5, duration: motionTime.feature })}
           >
 
             <span>
@@ -1311,75 +1338,41 @@ export default function App() {
             }
             alt=""
             aria-hidden="true"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 0.8,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 1.6,
-
-              delay: 0.2,
-            }}
+            {...coverReveal(reduced, 0.48, { opacity: 0.8 })}
           />
 
           </motion.div>
 
 
-          <motion.div
-            className="ti-intro-names"
-            initial={{
-              opacity: 0,
-
-              y:
-                reduced
-                  ? 0
-                  : 18,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 1,
-
-              delay: 0.65,
-            }}
-          >
-              <motion.img
-            src={
-              assets.page1and }
-          />
-
-            <p>
+          <div className="ti-intro-names">
+            <motion.p {...coverReveal(reduced, 0.1)}>
               {copy.coverKicker}
-            </p>
+            </motion.p>
 
 
-            <h1>
-              <span>
+            <h1 aria-label={identity.coupleNames}>
+              <motion.span {...coverReveal(reduced, 0.16, { distance: 7, duration: motionTime.feature, mask: true })}>
                 {firstName}
-              </span>
+              </motion.span>
 
-        
-
-              <span>
+              <motion.img
+                className="ti-intro-connector"
+                {...coverReveal(reduced, 0.34, { duration: motionTime.feature, mask: true })}
+                src={assets.page1and}
+                alt=""
+                width="720"
+                height="360"
+              />
+              <motion.span {...coverReveal(reduced, 0.42, { distance: 7, duration: motionTime.feature, mask: true })}>
                 {secondName}
-              </span>
+              </motion.span>
             </h1>
             
-            <p>
+            <motion.p {...coverReveal(reduced, 0.52)}>
               {copy.promise?.text || opening.revealLine}
-            </p>
+            </motion.p>
 
-            <div>
+            <motion.div className="ti-intro-ceremony" {...coverReveal(reduced, 0.62, { distance: 5 })}>
               <span>
                 {
                   schedule
@@ -1390,6 +1383,7 @@ export default function App() {
               <motion.img
                       src={
                         assets.underline.underline1 }
+                alt=""
               />
 
               <span>
@@ -1403,27 +1397,15 @@ export default function App() {
                             <motion.img
                       src={
                         assets.underline.underline1 }
+                alt=""
               />
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
 
           <motion.button
             type="button"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 0.8,
-
-              delay: 1.15,
-            }}
+            {...coverReveal(reduced, 0.85)}
             onClick={() =>
               document
                 .querySelector(
@@ -1466,10 +1448,7 @@ export default function App() {
 
           <motion.div
             className="ti-invitation-copy"
-            initial={{ opacity: 0, y: reduced ? 0 : 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: reduced ? 0.1 : 0.9, delay: reduced ? 0 : 0.1, ease }}
+            {...revealOnView(reduced, { distance: 8, delay: 0.1 })}
           >
             <p className="ti-invitation-family">
               Together with<br />our families,
@@ -1483,46 +1462,36 @@ export default function App() {
 
           <motion.figure
             className="ti-invitation-photo"
-            initial={{ opacity: 0, scale: reduced ? 1 : 1.025 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: reduced ? 0.1 : 1.25, delay: reduced ? 0 : 0.18, ease }}
+            {...revealOnView(reduced, { duration: motionTime.scene })}
           >
-            <img
+            <img loading="lazy" decoding="async"
+              ref={portraitPhoto}
               src={assets.heroNoBorder}
               alt={`${firstName} and ${secondName} sharing a joyful moment outdoors`}
             />
           </motion.figure>
 
-          <motion.img
+          <motion.img loading="lazy" decoding="async"
             className="ti-invitation-floral"
             src={invitationFloralLarge}
             alt=""
             aria-hidden="true"
-            initial={{ opacity: 0, x: reduced ? 0 : -18 }}
-            whileInView={{ opacity: 0.45, x: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: reduced ? 0.1 : 1.1, delay: reduced ? 0 : 0.25, ease }}
+            {...revealOnView(reduced, { opacity: 0.45, delay: 0.12, duration: motionTime.feature })}
           />
 
           
 
           <motion.footer
             className="ti-invitation-signature"
-            initial={{ opacity: 0, y: reduced ? 0 : 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: reduced ? 0.1 : 0.8, delay: reduced ? 0 : 0.48, ease }}
+            {...revealOnView(reduced)}
           >
-            <motion.img
+            <motion.img loading="lazy" decoding="async"
             className="ti-invitation-sprig"
             src={invitationSprig}
             alt=""
             aria-hidden="true"
-            initial={{ opacity: 0, rotate: reduced ? -7 : -12 }}
-            whileInView={{ opacity: 0.72, rotate: -7 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: reduced ? 0.1 : 0.9, delay: reduced ? 0 : 0.42, ease }}
+            style={{ rotate: -7 }}
+            {...revealOnView(reduced, { opacity: 0.72 })}
           />
             <p>{firstName} <span>&amp;</span> {secondName}</p>
             <small>{weddingDate}</small>
@@ -1545,10 +1514,7 @@ export default function App() {
             <article className="ti-ceremony" aria-labelledby="ceremony-venue">
               <motion.header
                 className="ti-ceremony-kicker"
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.7 }}
-                transition={{ duration: reduced ? 0.1 : 0.75, ease }}
+                {...revealOnView(reduced)}
               >
                 <i aria-hidden="true">✦</i>
                 <p>The ceremony</p>
@@ -1557,31 +1523,22 @@ export default function App() {
 
               <motion.div
                 className="ti-ceremony-title"
-                initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.55 }}
-                transition={{ duration: reduced ? 0.1 : 0.9, delay: reduced ? 0 : 0.08, ease }}
+                {...revealOnView(reduced, { delay: 0.08 })}
               >
                 <h2 id="ceremony-venue">{ceremonyVenueLead}</h2>
                 {ceremonyVenueTail && <p>On {ceremonyVenueTail}</p>}
               </motion.div>
 
-              <motion.img
+              <motion.img loading="lazy" decoding="async"
                 className="ti-ceremony-church"
                 src={ceremonyChurch}
                 alt={`Architectural illustration of ${schedule.ceremony.venue}`}
-                initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-                whileInView={{ opacity: 0.9, y: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: reduced ? 0.1 : 1.05, delay: reduced ? 0 : 0.16, ease }}
+                {...revealOnView(reduced, { opacity: 0.9, duration: motionTime.feature, delay: 0.16 })}
               />
 
               <motion.div
                 className="ti-ceremony-date"
-                initial={{ opacity: 0, y: reduced ? 0 : 9 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: reduced ? 0.1 : 0.85, delay: reduced ? 0 : 0.24, ease }}
+                {...revealOnView(reduced)}
               >
                 <p>{ceremonyWeekday}</p>
                 <span className="ti-ceremony-rule" aria-hidden="true"><b /><em>✧</em><b /></span>
@@ -1591,24 +1548,20 @@ export default function App() {
               </motion.div>
 
               {schedule.ceremony.mapUrl && (
-                <motion.a
+                <a
                   className="ti-ceremony-location"
                   href={schedule.ceremony.mapUrl}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`View ${schedule.ceremony.venue} location in maps`}
-                  initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.7 }}
-                  transition={{ duration: reduced ? 0.1 : 0.75, delay: reduced ? 0 : 0.34, ease }}
                 >
                   <span>View location</span>
                   <small>{schedule.ceremony.address}</small>
                   <i aria-hidden="true">✦</i>
-                </motion.a>
+                </a>
               )}
 
-              <img
+              <img loading="lazy" decoding="async"
                 className="ti-ceremony-botanical"
                 src={page2tlleave}
                 alt=""
@@ -1622,10 +1575,7 @@ export default function App() {
             >
               <motion.header
                 className="ti-ceremony-kicker"
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.7 }}
-                transition={{ duration: reduced ? 0.1 : 0.75, ease }}
+                {...revealOnView(reduced)}
               >
                 <i aria-hidden="true">✦</i>
                 <p>The reception</p>
@@ -1634,31 +1584,22 @@ export default function App() {
 
               <motion.div
                 className="ti-ceremony-title ti-reception-title"
-                initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.55 }}
-                transition={{ duration: reduced ? 0.1 : 0.9, delay: reduced ? 0 : 0.08, ease }}
+                {...revealOnView(reduced, { delay: 0.08 })}
               >
                 <h2 id="reception-venue">{receptionVenueLead}</h2>
                 {receptionVenueTail && <p>{receptionVenueTail}</p>}
               </motion.div>
 
-              <motion.img
+              <motion.img loading="lazy" decoding="async"
                 className="ti-ceremony-church ti-reception-building"
                 src={receptionVenueIllustration}
                 alt={`Architectural illustration of ${schedule.reception.venue}`}
-                initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-                whileInView={{ opacity: 0.9, y: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: reduced ? 0.1 : 1.05, delay: reduced ? 0 : 0.16, ease }}
+                {...revealOnView(reduced, { opacity: 0.9, duration: motionTime.feature, delay: 0.16 })}
               />
 
               <motion.div
                 className="ti-ceremony-date"
-                initial={{ opacity: 0, y: reduced ? 0 : 9 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: reduced ? 0.1 : 0.85, delay: reduced ? 0 : 0.24, ease }}
+                {...revealOnView(reduced)}
               >
                 <p>{receptionWeekday}</p>
                 <span className="ti-ceremony-rule" aria-hidden="true"><b /><em>✧</em><b /></span>
@@ -1668,24 +1609,20 @@ export default function App() {
               </motion.div>
 
               {schedule.reception.mapUrl && (
-                <motion.a
+                <a
                   className="ti-ceremony-location"
                   href={schedule.reception.mapUrl}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`View ${schedule.reception.venue} location in maps`}
-                  initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.7 }}
-                  transition={{ duration: reduced ? 0.1 : 0.75, delay: reduced ? 0 : 0.34, ease }}
                 >
                   <span>View location</span>
                   <small>{schedule.reception.address}</small>
                   <i aria-hidden="true">✦</i>
-                </motion.a>
+                </a>
               )}
 
-              <img
+              <img loading="lazy" decoding="async"
                 className="ti-ceremony-botanical ti-reception-botanical"
                 src={page2tlleave}
                 alt=""
@@ -1700,31 +1637,7 @@ export default function App() {
 
           <motion.div
             className="ti-countdown"
-            initial={{
-              opacity: 0,
-
-              y:
-                reduced
-                  ? 0
-                  : 12,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.55,
-            }}
-            transition={{
-              duration:
-                reduced
-                  ? 0.1
-                  : 0.8,
-
-              ease:
-                'easeOut',
-            }}
+            {...revealOnView(reduced, { duration: motionTime.feature })}
           >
 
             <SectionLabel
@@ -1772,44 +1685,7 @@ export default function App() {
             </div>
 
 
-            <div
-              className="ti-countdown-units"
-              aria-label="Time remaining until the wedding"
-            >
-
-              {countdown.map(
-                
-                ([
-                  label,
-                  value,
-                ]) => (
-                  
-                  <span
-                    className="ti-countdown-unit"
-                    key={label}
-                  >
-                    <i>
-                      {label}
-                    </i>
-
-                    <strong>
-                      <RollingCountdownValue
-                        value={String(
-                          value,
-                        ).padStart(
-                          2,
-                          '0',
-                        )}
-                      />
-                    </strong>
-
-                    
-
-                  </span>
-                ),
-              )}
-
-            </div>
+            <CountdownUnits weddingDate={identity.weddingDate} />
 
           </motion.div>
 
@@ -1830,22 +1706,16 @@ export default function App() {
 
             <motion.p
               className="ti-story-opening"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.55 }}
-              transition={{ duration: reduced ? 0.1 : 0.85, delay: reduced ? 0 : 0.08, ease }}
+              {...revealOnView(reduced, { delay: 0.08 })}
             >
               {copy.story.kicker}
             </motion.p>
 
             <motion.div
               className="ti-story-image"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.28 }}
-              transition={{ duration: reduced ? 0.1 : 1.3, delay: reduced ? 0 : 0.12, ease }}
+              {...revealOnView(reduced, { duration: motionTime.scene })}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={storyUmbrellaCouple}
                 alt={copy.story.photoAlt || `${firstName} and ${secondName} beneath a transparent umbrella`}
               />
@@ -1854,47 +1724,29 @@ export default function App() {
             <motion.h2
               id="story-heading"
               className="ti-story-statement"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: reduced ? 0.1 : 0.85, delay: reduced ? 0 : 0.08, ease }}
+              {...revealOnView(reduced, { distance: 6, delay: 0.08, duration: motionTime.feature })}
             >
               {copy.story.heading}
             </motion.h2>
 
-            <motion.p
-              className="ti-story-body"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: reduced ? 0.1 : 0.85, ease }}
-            >
+            <p className="ti-story-body">
               {copy.story.text}
-            </motion.p>
+            </p>
 
             <motion.div
               className="ti-story-reflection"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: reduced ? 0.1 : 0.9, ease }}
+              {...revealOnView(reduced)}
             >
-              <img src={invitationSprig} alt="" aria-hidden="true" />
+              <img loading="lazy" decoding="async" src={invitationSprig} alt="" aria-hidden="true" />
               <blockquote>“{copy.story.quote}”</blockquote>
             </motion.div>
 
-            <motion.footer
-              className="ti-story-signature"
-              initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: reduced ? 0.1 : 0.8, ease }}
-            >
+            <footer className="ti-story-signature">
               <p>{firstName} <span>&amp;</span> {secondName}</p>
               <i aria-hidden="true" />
-            </motion.footer>
+            </footer>
 
-            <img
+            <img loading="lazy" decoding="async"
               className="ti-story-botanical"
               src={page2tlleave}
               alt=""
@@ -1938,10 +1790,7 @@ export default function App() {
 
               <motion.header
                 className="ti-entourage-heading"
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.55 }}
-                transition={{ duration: reduced ? 0.1 : 0.8, ease }}
+                {...revealOnView(reduced)}
               >
                 <i aria-hidden="true">✦</i>
                 <p>Our people</p>
@@ -1964,10 +1813,7 @@ export default function App() {
                     <motion.section
                       className={`ti-entourage-group${paired ? ' is-paired' : ''}${featured ? ' is-featured' : ''}`}
                       key={section.title}
-                      initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: reduced ? 0.1 : 0.75, delay: reduced ? 0 : Math.min(index * 0.015, 0.08), ease }}
+                      {...revealOnView(reduced, { delay: Math.min(index * 0.015, 0.08) })}
                     >
                       {index > 1 && <i className="ti-entourage-transition" aria-hidden="true">✦</i>}
                       <h3>{section.title}</h3>
@@ -1984,10 +1830,7 @@ export default function App() {
 
               <motion.footer
                 className="ti-entourage-closing"
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: reduced ? 0.1 : 0.8, ease }}
+                {...revealOnView(reduced)}
               >
                 <p>Thank you for being part of our forever.</p>
                 <i aria-hidden="true">✦</i>
@@ -1995,9 +1838,9 @@ export default function App() {
                 <em aria-hidden="true" />
               </motion.footer>
 
-              <img className="ti-entourage-botanical ti-entourage-botanical--one" src={page2tlleave} alt="" aria-hidden="true" />
-              <img className="ti-entourage-botanical ti-entourage-botanical--two" src={invitationSprig} alt="" aria-hidden="true" />
-              <img className="ti-entourage-botanical ti-entourage-botanical--three" src={page2tlleave} alt="" aria-hidden="true" />
+              <img loading="lazy" decoding="async" className="ti-entourage-botanical ti-entourage-botanical--one" src={page2tlleave} alt="" aria-hidden="true" />
+              <img loading="lazy" decoding="async" className="ti-entourage-botanical ti-entourage-botanical--two" src={invitationSprig} alt="" aria-hidden="true" />
+              <img loading="lazy" decoding="async" className="ti-entourage-botanical ti-entourage-botanical--three" src={page2tlleave} alt="" aria-hidden="true" />
 
             </div>
           )}
@@ -2018,7 +1861,7 @@ export default function App() {
                 {schedule.dressCode.name}
               </p>
 
-              <img
+              <img loading="lazy" decoding="async"
                 className="ti-attire-palette"
                 src={attirePalette}
                 alt="Four formal attire illustrations in coordinated neutral tones"
@@ -2035,7 +1878,7 @@ export default function App() {
               </p>
             </div>
 
-            <img
+            <img loading="lazy" decoding="async"
               className="ti-attire-illustration"
               src={attireIllustration}
               alt="Formal evening gown and tuxedo fashion illustration"
@@ -2075,7 +1918,7 @@ export default function App() {
 
             <div className="ti-rsvp-form">
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
 
               {!submitted ? (
 
@@ -2093,6 +1936,7 @@ export default function App() {
                   exit={{
                     opacity: 0,
                   }}
+                  transition={{ duration: reduced ? 0 : motionTime.micro, ease }}
                 >
 
                   {/* Name */}
@@ -2248,7 +2092,7 @@ export default function App() {
                     aria-label={submitting ? 'Sending response' : rsvp.submitLabel}
                   >
                     <span className="ti-rsvp-seal" aria-hidden="true">
-                      <img src={erMonogram} alt="" />
+                      <img loading="lazy" decoding="async" src={erMonogram} alt="" />
                     </span>
                     <span>{submitting ? 'Sending…' : 'Send response'}</span>
                     <i className="ti-rsvp-submit-rule" aria-hidden="true" />
@@ -2267,6 +2111,7 @@ export default function App() {
                   animate={{
                     opacity: 1,
                   }}
+                  transition={{ duration: reduced ? 0 : motionTime.support, ease }}
                 >
 
                   <Check />

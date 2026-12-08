@@ -1,23 +1,36 @@
 import type { WeddingExperience } from '../types/wedding';
 
 // Demo photographs used by the gallery.
-import photo01 from '../assets/sample-wedding/a1.webp';
+import photo01 from '../assets/sample-wedding/underline/a1.webp';
+import photo01Small from '../assets/sample-wedding/underline/a1-704.webp';
 import photo02 from '../assets/sample-wedding/a2.webp';
+import photo02Small from '../assets/sample-wedding/a2-704.webp';
 import photo03 from '../assets/sample-wedding/a3.webp';
+import photo03Small from '../assets/sample-wedding/a3-704.webp';
 import photo04 from '../assets/sample-wedding/a4.webp';
+import photo04Small from '../assets/sample-wedding/a4-704.webp';
 import photo05 from '../assets/sample-wedding/a5.webp';
+import photo05Small from '../assets/sample-wedding/a5-704.webp';
 import photo06 from '../assets/sample-wedding/a6.webp';
+import photo06Small from '../assets/sample-wedding/a6-704.webp';
 import photo07 from '../assets/sample-wedding/a7.webp';
+import photo07Small from '../assets/sample-wedding/a7-704.webp';
 import photo08 from '../assets/sample-wedding/a8.webp';
+import photo08Small from '../assets/sample-wedding/a8-704.webp';
 import photo09 from '../assets/sample-wedding/a9.webp';
+import photo09Small from '../assets/sample-wedding/a9-704.webp';
 import photo10 from '../assets/sample-wedding/a10.webp';
+import photo10Small from '../assets/sample-wedding/a10-704.webp';
 import photo11 from '../assets/sample-wedding/a11.webp';
-import page1leave from '../assets/sample-wedding/leaves/leave1.png';
-import page1underline from '../assets/sample-wedding/underline/underline1.png';
-import page1and from '../assets/sample-wedding/extras/and.png';
-import heroNoBorder from '../assets/sample-wedding/bordered.png';
+import photo11Small from '../assets/sample-wedding/a11-704.webp';
+import page1leave from '../assets/sample-wedding/leaves/leave1.webp';
+import page1underline from '../assets/sample-wedding/underline/underline1.webp';
+import page1and from '../assets/sample-wedding/extras/and.webp';
+import heroNoBorder from '../assets/sample-wedding/bordered.webp';
 
-const galleryPhoto = (id: string, src: string, caption: string, alt: string) => ({ id, src, caption, alt });
+const galleryPhoto = (id: string, src: string, small: string, caption: string, alt: string, width = 1264) => ({
+  id, src, srcSet: `${small} 704w, ${src} ${width}w`, caption, alt, aspectMode: 'landscape' as const,
+});
 
 export const sampleWedding: WeddingExperience = {
   // ============================================================
@@ -47,7 +60,7 @@ export const sampleWedding: WeddingExperience = {
   opening: {
     verse: 'I have found the one whom my soul loves.',
     citation: 'Song of Solomon 3:4',
-    musicSrc: '/bg-music.mp3?v=20260815',
+    musicSrc: `${import.meta.env.BASE_URL}bg-music.mp3?v=20260815`,
     familyLine: 'Together with their families',
     revealLine: 'December 18, 2027',
   },
@@ -120,17 +133,17 @@ export const sampleWedding: WeddingExperience = {
   // Replace the imported photos above. Captions are optional and may be removed.
   // ============================================================
   gallery: [
-    galleryPhoto('our-story', photo01, 'Where We Began', 'Eve and Ray portrait'),
-    galleryPhoto('together', photo02, 'Our Kind of Quiet', 'Eve and Ray together'),
-    galleryPhoto('favorite-moment', photo03, 'A Favorite Afternoon', 'Eve and Ray sharing a favorite moment'),
-    galleryPhoto('hand-in-hand', photo04, 'Side by Side', 'Eve and Ray walking together'),
-    galleryPhoto('every-season', photo05, 'Through Every Season', 'Eve and Ray beside the water'),
-    galleryPhoto('close-together', photo06, 'Home Is You', 'Eve and Ray beneath the trees'),
-    galleryPhoto('joy', photo07, 'The Easiest Yes', 'Eve and Ray laughing together'),
-    galleryPhoto('looking-ahead', photo08, 'Looking to Forever', 'Eve and Ray looking toward the horizon'),
-    galleryPhoto('laughter', photo09, 'Always More Laughter', 'Eve and Ray sharing a light moment'),
-    galleryPhoto('bright-days', photo10, 'Golden Days', 'Eve and Ray smiling together'),
-    galleryPhoto('almost-forever', photo11, 'Almost Forever', 'Eve and Ray embracing'),
+    galleryPhoto('our-story', photo01, photo01Small, 'Where We Began', 'Eve and Ray portrait'),
+    galleryPhoto('together', photo02, photo02Small, 'Our Kind of Quiet', 'Eve and Ray together'),
+    galleryPhoto('favorite-moment', photo03, photo03Small, 'A Favorite Afternoon', 'Eve and Ray sharing a favorite moment'),
+    galleryPhoto('hand-in-hand', photo04, photo04Small, 'Side by Side', 'Eve and Ray walking together'),
+    galleryPhoto('every-season', photo05, photo05Small, 'Through Every Season', 'Eve and Ray beside the water'),
+    galleryPhoto('close-together', photo06, photo06Small, 'Home Is You', 'Eve and Ray beneath the trees'),
+    galleryPhoto('joy', photo07, photo07Small, 'The Easiest Yes', 'Eve and Ray laughing together'),
+    galleryPhoto('looking-ahead', photo08, photo08Small, 'Looking to Forever', 'Eve and Ray looking toward the horizon'),
+    galleryPhoto('laughter', photo09, photo09Small, 'Always More Laughter', 'Eve and Ray sharing a light moment', 1408),
+    galleryPhoto('bright-days', photo10, photo10Small, 'Golden Days', 'Eve and Ray smiling together'),
+    galleryPhoto('almost-forever', photo11, photo11Small, 'Almost Forever', 'Eve and Ray embracing'),
   ],
 
   // ============================================================
